@@ -266,6 +266,9 @@ const fullscreenMessage = byId('fullscreen-message');
 const pagesUrl = 'https://rlagytjd3188-arch.github.io/Gp/';
 const launchedWithoutBrowserBar = navigator.standalone === true ||
   matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+let automaticFullscreenPending = !launchedWithoutBrowserBar && Boolean(
+  document.fullscreenEnabled || document.webkitFullscreenEnabled
+);
 let width = frame.width;
 let height = frame.height;
 let vignette;
@@ -336,6 +339,7 @@ async function toggleFullscreen() {
 
 function requestFullscreenOnFirstClick(event) {
   if (!event.isTrusted) return;
+  automaticFullscreenPending = false;
   document.removeEventListener('click', requestFullscreenOnFirstClick);
   if (fullscreenButton.contains(event.target)) return;
   if (!document.fullscreenElement && !document.webkitFullscreenElement) toggleFullscreen();
@@ -343,7 +347,7 @@ function requestFullscreenOnFirstClick(event) {
 
 fullscreenButton.hidden = launchedWithoutBrowserBar;
 fullscreenButton.addEventListener('click', toggleFullscreen);
-if (!launchedWithoutBrowserBar) {
+if (automaticFullscreenPending) {
   // Wait until the camera or shutter handler has used the same gesture.
   document.addEventListener('click', requestFullscreenOnFirstClick);
 }
@@ -603,7 +607,11 @@ shutter.addEventListener('click', () => {
   photoUrl = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
   save.href = photoUrl;
   save.download = 'ghost-camera-' + new Date().toISOString().replace(/[:.]/g, '-') + '.jpg';
-  save.click();
+  // Mobile browsers can leave fullscreen when their download UI opens.
+  if (!launchedWithoutBrowserBar && !automaticFullscreenPending &&
+      !document.fullscreenElement && !document.webkitFullscreenElement) {
+    save.click();
+  }
   byId('retake').focus({ preventScroll: true });
 });
 

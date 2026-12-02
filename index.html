@@ -242,6 +242,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e4ebc9; outline-offs
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
     </a>
   </div>
+  <audio id="shutter-sound" src="./shutter.mp3" preload="auto"></audio>
   <video id="video" autoplay playsinline muted hidden></video>
 </main>
 <script>
@@ -255,6 +256,7 @@ const video = byId('video');
 const cameraOn = byId('camera-on');
 const cameraStatus = byId('camera-status');
 const shutter = byId('shutter');
+const shutterSound = byId('shutter-sound');
 const brighter = byId('brighter');
 const darker = byId('darker');
 const save = byId('save');
@@ -275,8 +277,6 @@ let reviewing = false;
 let shots = 0;
 let photoUrl = '';
 let animation = 0;
-let shutterAudio;
-let shutterSound;
 
 function fitViewfinder() {
   // Match the live viewport crop and preserve the saved composition during review.
@@ -580,45 +580,10 @@ function drawShadow() {
 
 const ghosts = [drawFace, drawFigure, drawShadow];
 
-function playShutterSound() {
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  if (!Audio) return;
-
-  try {
-    shutterAudio ??= new Audio();
-    if (!shutterSound) {
-      const rate = shutterAudio.sampleRate;
-      shutterSound = shutterAudio.createBuffer(1, Math.ceil(rate * .16), rate);
-      const waveform = shutterSound.getChannelData(0);
-      let seed = 41;
-      // Two short impacts imitate the mechanism opening and snapping shut.
-      for (const [delay, pitch, level] of [[0, 510, .78], [.055, 340, .62]]) {
-        const offset = Math.round(delay * rate);
-        let previousNoise = 0;
-        for (let i = 0; i < waveform.length - offset; i++) {
-          const time = i / rate;
-          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-          const noise = seed / 2147483648 - 1;
-          const scrape = (noise - previousNoise * .65) * .42 * Math.exp(-time * 145);
-          const knock = Math.sin(2 * Math.PI * pitch * time) * .42 * Math.exp(-time * 75);
-          waveform[offset + i] += level * (scrape + knock);
-          previousNoise = noise;
-        }
-      }
-    }
-    if (shutterAudio.state !== 'running') shutterAudio.resume().catch(() => {});
-    const click = shutterAudio.createBufferSource();
-    click.buffer = shutterSound;
-    click.connect(shutterAudio.destination);
-    click.start();
-  } catch {
-    // A device with unavailable audio can still take photos.
-  }
-}
-
 shutter.addEventListener('click', () => {
   if (reviewing || shutter.disabled) return;
-  playShutterSound();
+  shutterSound.currentTime = 0;
+  shutterSound.play().catch(() => {});
   // Keep the last displayed frame so the preview and capture share the same crop.
   cancelAnimationFrame(animation);
   ctx.save();

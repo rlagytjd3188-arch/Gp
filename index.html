@@ -18,10 +18,10 @@ body {
   font-family: system-ui, sans-serif;
 }
 .camera {
-  --top: max(12px, env(safe-area-inset-top));
-  --right: max(16px, env(safe-area-inset-right));
-  --bottom: max(16px, env(safe-area-inset-bottom));
-  --left: max(16px, env(safe-area-inset-left));
+  --top: max(6dvh, calc(env(safe-area-inset-top) + 8px));
+  --right: max(5vw, calc(env(safe-area-inset-right) + 12px));
+  --bottom: max(6dvh, calc(env(safe-area-inset-bottom) + 12px));
+  --left: max(5vw, calc(env(safe-area-inset-left) + 12px));
   position: fixed;
   inset: 0;
   height: 100vh;
@@ -32,7 +32,7 @@ body {
 #fullscreen {
   position: absolute;
   z-index: 1;
-  top: var(--top);
+  top: calc(var(--top) + 43px);
   right: var(--right);
 }
 #fullscreen[aria-pressed="false"] .exit-fullscreen,
@@ -48,7 +48,7 @@ canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
   inset: 0;
   color: #fff;
   pointer-events: none;
-  font: 700 clamp(.75rem, 3vw, .95rem) ui-monospace, monospace;
+  font: 600 clamp(.95rem, 4vmin, 1.3rem) system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 4px #000, 0 0 5px #000;
 }
@@ -56,17 +56,30 @@ canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
   content: "";
   position: absolute;
   inset: 0;
-  border: clamp(4px, 1vmin, 10px) solid #070706;
-  border-radius: 18px;
-  box-shadow: inset 0 0 9px 4px #090907c9, inset 0 0 36px #0007;
+  border: clamp(5px, 1.45vmin, 13px) solid #070706;
+  border-radius: 12px;
+  box-shadow: inset 0 0 8px 4px #090907df, inset 0 0 32px #0006;
 }
-.clock, .counter { position: absolute; }
 .clock {
-  top: calc(var(--top) + 12px);
+  position: absolute;
+  top: var(--top);
   left: 50%;
   transform: translateX(-50%);
 }
-.counter { right: calc(var(--right) + 14px); bottom: calc(var(--bottom) + 74px); }
+.record-count {
+  position: absolute;
+  right: var(--right);
+  bottom: calc(var(--bottom) + 57px);
+  width: 66px;
+  text-align: center;
+}
+.battery, .camera-status {
+  position: absolute;
+  top: var(--top);
+  filter: drop-shadow(0 1px 3px #000);
+}
+.battery { right: var(--right); width: 49px; height: 23px; }
+.camera-status { left: var(--left); width: 33px; height: 30px; }
 .focus {
   position: absolute;
   top: 50%;
@@ -86,6 +99,16 @@ canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
   gap: 12px;
 }
 .controls[hidden], [hidden] { display: none; }
+#live-controls {
+  inset: 0;
+  pointer-events: none;
+}
+#live-controls button { pointer-events: auto; }
+#camera-on {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+}
 button, a.save {
   min-height: 46px;
   display: inline-flex;
@@ -93,9 +116,9 @@ button, a.save {
   justify-content: center;
   min-width: 46px;
   padding: 0;
-  border: 1px solid #646b5b;
-  border-radius: 7px;
-  background: #1b2119ed;
+  border: 1px solid #efeee585;
+  border-radius: 3px;
+  background: #11111085;
   color: inherit;
   font: 650 .84rem system-ui, sans-serif;
   text-decoration: none;
@@ -114,14 +137,31 @@ button svg, a.save svg {
 button:disabled { opacity: .55; cursor: wait; }
 button:focus-visible, a:focus-visible { outline: 2px solid #e4ebc9; outline-offset: 3px; }
 #shutter {
-  width: 62px;
-  height: 62px;
-  padding: 0;
-  border: 4px solid #e4e6da;
-  border-radius: 50%;
-  background: radial-gradient(circle, #e4e6da 0 52%, #323a2d 54%);
+  position: absolute;
+  bottom: var(--bottom);
+  left: var(--left);
+  width: 58px;
+  height: 58px;
+  color: #fff;
+  border: 1px solid #efeee5b0;
 }
 #shutter:active { transform: scale(.94); }
+.exposure {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  display: flex;
+  border: 1px solid #efeee5bc;
+  background: linear-gradient(135deg, #efeee5 49%, #222220b0 51%);
+}
+.exposure button {
+  min-width: 32px;
+  border: 0;
+  background: transparent;
+  font-size: 1.1rem;
+}
+.exposure button:first-child { color: #131310; align-items: start; padding-top: 5px; }
+.exposure button:last-child { color: #fff; align-items: end; padding-bottom: 5px; }
 .notices {
   position: absolute;
   top: calc(var(--top) + 54px);
@@ -143,9 +183,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e4ebc9; outline-offs
 .notices a { pointer-events: auto; }
 #message a { color: #eaf1cf; }
 @media (orientation: landscape) {
+  .camera {
+    --right: max(8vw, calc(env(safe-area-inset-right) + 12px));
+    --left: max(8vw, calc(env(safe-area-inset-left) + 12px));
+  }
   .focus { width: min(52vw, 74dvh); }
-  .counter { bottom: calc(var(--bottom) + 135px); }
-  .controls { flex-direction: column; }
   .notices { right: calc(var(--right) + 112px); }
 }
 </style>
@@ -157,7 +199,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e4ebc9; outline-offs
     <div class="overlay" id="overlay" aria-hidden="true">
       <time class="clock" id="clock"></time>
       <span class="focus"></span>
-      <span class="counter"><span id="count">00</span></span>
+      <span class="record-count" id="count">00</span>
+      <svg class="camera-status" id="camera-status" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.7" hidden>
+        <path d="M2 8h7l3-4h8l3 4h7v16H2z"/><circle cx="16" cy="16" r="4.5"/>
+      </svg>
+      <svg class="battery" id="battery" viewBox="0 0 49 23" hidden>
+        <path d="M5 3h35a3 3 0 0 1 3 3v3h4v5h-4v3a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <g id="battery-level" fill="currentColor">
+          <rect x="7" y="7" width="4" height="9"/><rect x="15" y="7" width="4" height="9"/>
+          <rect x="23" y="7" width="4" height="9"/><rect x="31" y="7" width="4" height="9"/>
+        </g>
+      </svg>
     </div>
   </div>
   <button id="fullscreen" type="button" aria-label="전체 화면" aria-pressed="false">
@@ -174,7 +226,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e4ebc9; outline-offs
     <button id="camera-on" type="button" aria-label="카메라 켜기">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
     </button>
-    <button id="shutter" type="button" aria-label="셔터" disabled></button>
+    <button id="shutter" type="button" aria-label="셔터" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+    </button>
+    <div class="exposure">
+      <button id="brighter" type="button" aria-label="밝기 높이기">+</button>
+      <button id="darker" type="button" aria-label="밝기 낮추기">−</button>
+    </div>
   </div>
   <div class="controls" id="photo-controls" hidden>
     <button id="retake" type="button" aria-label="다시 찍기">
@@ -195,7 +253,10 @@ const frame = byId('frame');
 const ctx = frame.getContext('2d', { alpha: false });
 const video = byId('video');
 const cameraOn = byId('camera-on');
+const cameraStatus = byId('camera-status');
 const shutter = byId('shutter');
+const brighter = byId('brighter');
+const darker = byId('darker');
 const save = byId('save');
 const message = byId('message');
 const fullscreenButton = byId('fullscreen');
@@ -207,6 +268,7 @@ let width = frame.width;
 let height = frame.height;
 let vignette;
 let ghostScale = 1;
+let brightness = 83;
 let stream = null;
 let cameraAttempt = 0;
 let reviewing = false;
@@ -328,8 +390,9 @@ function drawCover(source, sourceWidth, sourceHeight) {
 function drawScene() {
   const ready = Boolean(stream && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth);
   if (shutter.disabled === ready) shutter.disabled = !ready;
+  if (cameraStatus.hidden === ready) cameraStatus.hidden = !ready;
   if (ready) {
-    ctx.filter = 'grayscale(86%) contrast(110%) brightness(83%)';
+    ctx.filter = `grayscale(86%) contrast(110%) brightness(${brightness}%)`;
     drawCover(video, video.videoWidth, video.videoHeight);
     ctx.filter = 'none';
   } else {
@@ -338,6 +401,29 @@ function drawScene() {
   }
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, width, height);
+}
+
+function adjustBrightness(step) {
+  brightness = Math.min(113, Math.max(53, brightness + step));
+  brighter.disabled = brightness === 113;
+  darker.disabled = brightness === 53;
+  redraw();
+}
+
+brighter.addEventListener('click', () => adjustBrightness(10));
+darker.addEventListener('click', () => adjustBrightness(-10));
+
+if (navigator.getBattery) {
+  navigator.getBattery().then((battery) => {
+    const bars = Array.from(byId('battery-level').children);
+    const updateBattery = () => {
+      const filled = Math.ceil(battery.level * bars.length);
+      bars.forEach((bar, index) => { bar.style.visibility = index < filled ? 'visible' : 'hidden'; });
+    };
+    updateBattery();
+    battery.addEventListener('levelchange', updateBattery);
+    byId('battery').removeAttribute('hidden');
+  }).catch(() => {});
 }
 
 function animate() {

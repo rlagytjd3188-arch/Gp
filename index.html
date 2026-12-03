@@ -512,6 +512,7 @@ async function startCamera() {
 cameraOn.addEventListener('click', startCamera);
 
 const between = (min, max) => min + Math.random() * (max - min);
+const ghostOpacityScale = .5;
 
 function ellipse(x, y, rx, ry, color) {
   ctx.fillStyle = color;
@@ -523,7 +524,7 @@ function ellipse(x, y, rx, ry, color) {
 function drawShadow() {
   ctx.translate(width * between(.12, .88), height * between(.44, .77));
   ctx.rotate(between(-.55, .55));
-  ctx.globalAlpha = between(.31, .64);
+  ctx.globalAlpha = between(.31, .64) * ghostOpacityScale;
   const size = between(.7, 1.3) * ghostScale;
   ctx.scale(size, size);
   ctx.filter = 'blur(17px)';
@@ -539,7 +540,8 @@ const ghosts = [
   { name: 'peeking', size: [.28, .42], opacity: [.66, .85], edge: true, filter: 'saturate(65%)' },
   { name: 'blurred', size: [.32, .48], opacity: [.58, .76], filter: 'saturate(65%)' },
   { name: 'red-eyes', size: [.30, .44], opacity: [.70, .88] },
-  { name: 'grinning', size: [.33, .48], opacity: [.60, .78], edge: true, filter: 'saturate(60%) brightness(86%)' }
+  { name: 'grinning', size: [.33, .48], opacity: [.60, .78], edge: true, filter: 'saturate(60%) brightness(86%)' },
+  { name: 'crawling', size: [.42, .58], opacity: [.70, .87], top: [.72, .92], filter: 'saturate(50%)' }
 ].map((ghost) => {
   const image = new Image();
   image.src = './ghosts/' + ghost.name + '.webp';
@@ -561,12 +563,12 @@ function drawGhost() {
   const center = ghost.edge
     ? (side < 0 ? ghostWidth * .31 : width - ghostWidth * .31)
     : width * between(.24, .76);
-  const top = (height - ghostHeight) * between(.25, .78);
+  const top = (height - ghostHeight) * between(...(ghost.top ?? [.25, .78]));
 
   ctx.translate(center, top + ghostHeight / 2);
   ctx.rotate(between(-.10, .10));
   ctx.scale(side, 1);
-  ctx.globalAlpha = between(...ghost.opacity);
+  ctx.globalAlpha = between(...ghost.opacity) * ghostOpacityScale;
   ctx.filter = ghost.filter || 'none';
   ctx.drawImage(ghost.image, -ghostWidth / 2, -ghostHeight / 2, ghostWidth, ghostHeight);
 }

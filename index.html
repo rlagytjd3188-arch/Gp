@@ -109,7 +109,7 @@ canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
   top: var(--top);
   left: var(--left);
 }
-button, a.save {
+button {
   min-height: 46px;
   display: inline-flex;
   align-items: center;
@@ -121,11 +121,10 @@ button, a.save {
   background: #11111085;
   color: inherit;
   font: 650 .84rem system-ui, sans-serif;
-  text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
 }
-button svg, a.save svg {
+button svg {
   width: 24px;
   height: 24px;
   fill: none;
@@ -238,10 +237,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e4ebc9; outline-offs
     <button id="retake" type="button" aria-label="다시 찍기">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>
     </button>
-    <a class="save" id="save" aria-label="JPG 저장">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
-    </a>
   </div>
+  <a id="photo-download" hidden></a>
   <audio id="shutter-sound" src="./shutter.mp3" preload="auto"></audio>
   <video id="video" autoplay playsinline muted hidden></video>
 </main>
@@ -259,7 +256,7 @@ const shutter = byId('shutter');
 const shutterSound = byId('shutter-sound');
 const brighter = byId('brighter');
 const darker = byId('darker');
-const save = byId('save');
+const photoDownload = byId('photo-download');
 const message = byId('message');
 const fullscreenButton = byId('fullscreen');
 const fullscreenMessage = byId('fullscreen-message');
@@ -565,9 +562,9 @@ shutter.addEventListener('click', () => {
   const jpeg = frame.toDataURL('image/jpeg', .91);
   const bytes = Uint8Array.from(atob(jpeg.split(',')[1]), (character) => character.charCodeAt(0));
   photoUrl = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
-  save.href = photoUrl;
-  save.download = 'ghost-camera-' + new Date().toISOString().replace(/[:.]/g, '-') + '.jpg';
-  save.click();
+  photoDownload.href = photoUrl;
+  photoDownload.download = 'ghost-camera-' + new Date().toISOString().replace(/[:.]/g, '-') + '.jpg';
+  photoDownload.click();
   byId('retake').focus({ preventScroll: true });
 });
 

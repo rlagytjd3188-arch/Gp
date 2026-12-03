@@ -520,49 +520,6 @@ function ellipse(x, y, rx, ry, color) {
   ctx.fill();
 }
 
-function drawFace() {
-  const side = Math.random() < .5 ? -1 : 1;
-  ctx.translate(side < 0 ? width * .018 : width * .982, height * between(.32, .64));
-  ctx.rotate(side * between(.12, .38));
-  ctx.scale(side, 1);
-  const size = between(.8, 1.2) * ghostScale;
-  ctx.scale(size, size);
-  ctx.globalAlpha = between(.28, .54);
-  ctx.filter = 'blur(3px)';
-  const skin = ctx.createRadialGradient(-23, -17, 8, 0, 3, 126);
-  skin.addColorStop(0, '#c0c3ad');
-  skin.addColorStop(.62, '#74796b');
-  skin.addColorStop(1, 'rgba(32,40,31,.03)');
-  ellipse(0, 0, 105, 157, skin);
-  ellipse(-44, -29, 26, 13, '#1a201c');
-  ellipse(42, -24, 24, 14, '#1b211b');
-  ellipse(-45, -32, 5, 4, '#a8ac97');
-  ellipse(-8, 59, 23, 13, '#292e25');
-}
-
-function drawFigure() {
-  ctx.translate(width * between(.30, .71), height * between(.46, .65));
-  const size = between(.55, 1.15) * ghostScale;
-  ctx.scale(size, size);
-  ctx.globalAlpha = between(.28, .56);
-  ctx.filter = 'blur(2px)';
-  ellipse(0, -88, 14, 19, '#a7ab99');
-  const cloak = ctx.createLinearGradient(0, -67, 0, 65);
-  cloak.addColorStop(0, '#a2a697');
-  cloak.addColorStop(.56, '#686e61');
-  cloak.addColorStop(1, 'rgba(66,73,62,0)');
-  ctx.fillStyle = cloak;
-  ctx.beginPath();
-  ctx.moveTo(-14, -69);
-  ctx.quadraticCurveTo(-29, -68, -32, -37);
-  ctx.lineTo(-43, 49);
-  ctx.quadraticCurveTo(0, 75, 42, 49);
-  ctx.lineTo(28, -37);
-  ctx.quadraticCurveTo(25, -66, 14, -69);
-  ctx.closePath();
-  ctx.fill();
-}
-
 function drawShadow() {
   ctx.translate(width * between(.12, .88), height * between(.44, .77));
   ctx.rotate(between(-.55, .55));
@@ -578,7 +535,41 @@ function drawShadow() {
   ellipse(0, -111, 28, 36, 'rgba(11,18,14,.65)');
 }
 
-const ghosts = [drawFace, drawFigure, drawShadow];
+const ghosts = [
+  { name: 'peeking', size: [.28, .42], opacity: [.66, .85], edge: true, filter: 'saturate(65%)' },
+  { name: 'blurred', size: [.32, .48], opacity: [.58, .76], filter: 'saturate(65%)' },
+  { name: 'red-eyes', size: [.30, .44], opacity: [.70, .88] },
+  { name: 'grinning', size: [.33, .48], opacity: [.60, .78], edge: true, filter: 'saturate(60%) brightness(86%)' }
+].map((ghost) => {
+  const image = new Image();
+  image.src = './ghosts/' + ghost.name + '.webp';
+  return { ...ghost, image };
+});
+
+function drawGhost() {
+  const ready = ghosts.filter(({ image }) => image.complete && image.naturalWidth > 0);
+  if (!ready.length) {
+    drawShadow();
+    return;
+  }
+
+  const ghost = ready[Math.floor(Math.random() * ready.length)];
+  const aspect = ghost.image.naturalWidth / ghost.image.naturalHeight;
+  const ghostWidth = Math.min(Math.min(width, height) * between(...ghost.size), height * .65 * aspect);
+  const ghostHeight = ghostWidth / aspect;
+  const side = Math.random() < .5 ? -1 : 1;
+  const center = ghost.edge
+    ? (side < 0 ? ghostWidth * .31 : width - ghostWidth * .31)
+    : width * between(.24, .76);
+  const top = (height - ghostHeight) * between(.25, .78);
+
+  ctx.translate(center, top + ghostHeight / 2);
+  ctx.rotate(between(-.10, .10));
+  ctx.scale(side, 1);
+  ctx.globalAlpha = between(...ghost.opacity);
+  ctx.filter = ghost.filter || 'none';
+  ctx.drawImage(ghost.image, -ghostWidth / 2, -ghostHeight / 2, ghostWidth, ghostHeight);
+}
 
 shutter.addEventListener('click', () => {
   if (reviewing || shutter.disabled) return;
@@ -587,7 +578,7 @@ shutter.addEventListener('click', () => {
   // Keep the last displayed frame so the preview and capture share the same crop.
   cancelAnimationFrame(animation);
   ctx.save();
-  ghosts[Math.floor(Math.random() * ghosts.length)]();
+  drawGhost();
   ctx.restore();
   reviewing = true;
   shots += 1;

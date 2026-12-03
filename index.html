@@ -512,7 +512,7 @@ async function startCamera() {
 cameraOn.addEventListener('click', startCamera);
 
 const between = (min, max) => min + Math.random() * (max - min);
-const ghostOpacityScale = .5;
+const ghostOpacityScale = .25;
 
 function ellipse(x, y, rx, ry, color) {
   ctx.fillStyle = color;

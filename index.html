@@ -22,8 +22,6 @@ body {
   --right: max(5vw, calc(env(safe-area-inset-right) + 12px));
   --bottom: max(6dvh, calc(env(safe-area-inset-bottom) + 12px));
   --left: max(5vw, calc(env(safe-area-inset-left) + 12px));
-  --fullscreen-top: calc(var(--top) + 43px);
-  --fullscreen-width: 46px;
   position: fixed;
   inset: 0;
   height: 100vh;
@@ -34,9 +32,8 @@ body {
 #fullscreen {
   position: absolute;
   z-index: 1;
-  top: var(--fullscreen-top);
+  top: calc(var(--top) + 43px);
   right: var(--right);
-  width: var(--fullscreen-width);
 }
 #fullscreen[aria-pressed="false"] .exit-fullscreen,
 #fullscreen[aria-pressed="true"] .enter-fullscreen { display: none; }
@@ -184,15 +181,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e4ebc9; outline-offs
 }
 .notices a { pointer-events: auto; }
 #message a { color: #eaf1cf; }
-@media (orientation: portrait) {
-  #shutter {
-    top: calc(var(--fullscreen-top) - 6px);
-    right: calc(var(--right) + var(--fullscreen-width) + 10px);
-    bottom: auto;
-  }
-  #fullscreen[hidden] ~ #live-controls #shutter { right: var(--right); }
-  .notices { top: calc(var(--fullscreen-top) + 60px); }
-}
 @media (orientation: landscape) {
   .camera {
     --right: max(8vw, calc(env(safe-area-inset-right) + 12px));
